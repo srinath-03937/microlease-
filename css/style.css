@@ -4673,3 +4673,174 @@ section h2 {
   transform: scale(1.08);
   box-shadow: 0 0 0 3px rgba(26,86,219,.25);
 }
+
+/* ============================================================
+   RESPONSIVE STYLES (Phase 4)
+   ============================================================ */
+
+/* TABLETS & SMALL LAPTOPS (1024px) */
+@media (max-width: 1024px) {
+  .navbar { padding: 18px 40px; }
+  .hero { padding: 80px 40px; }
+  section { padding: 80px 40px; }
+  .amenity-grid, .trust-grid { 
+    grid-template-columns: repeat(2, 1fr); 
+    max-width: 800px;
+  }
+}
+
+/* Hide toggle on desktop by default */
+.mobile-view-toggle { display: none; }
+
+/* MOBILE LANDSCAPE & LARGE PHONES (768px) */
+@media (max-width: 768px) {
+  .navbar { padding: 16px 20px; }
+  .nav-brand { font-size: 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a:not(.btn-primary):not(.btn-outline) { font-size: 13px; }
+
+  .hero {
+    flex-direction: column;
+    text-align: center;
+    padding: 60px 20px;
+    gap: 40px;
+    min-height: auto;
+  }
+  .hero-content { 
+    max-width: 100%; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-content h1 { font-size: 34px; }
+  .hero-content p { font-size: 15px; margin-bottom: 28px; }
+  .hero-buttons { justify-content: center; width: 100%; }
+  .hero-stats { justify-content: center; width: 100%; }
+
+  .hero-visual {
+    max-width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero-card { 
+    position: static !important; 
+    width: 100%; 
+    max-width: 320px;
+    transform: none !important;
+  }
+  .hero-card-2, .hero-card-3 { display: none; } /* Simplified for mobile */
+
+  section { padding: 50px 20px; }
+  section h2 { font-size: 26px; }
+  .section-sub { margin-bottom: 32px; font-size: 14px; }
+  
+  .steps { flex-direction: column; }
+  .step-arrow { transform: rotate(90deg); margin: 0; color: #1a56db; font-size: 20px; }
+  .step { max-width: 100%; width: 100%; padding: 24px; }
+
+  .amenity-grid, .trust-grid { 
+    grid-template-columns: 1fr; 
+    max-width: 100%;
+  }
+
+  .footer { padding: 40px 20px; }
+  .footer-links { gap: 15px; flex-wrap: wrap; }
+  
+  /* Auth Pages */
+  .auth-container { flex-direction: column; }
+  .auth-side { display: none; } 
+  .auth-card { max-width: 100%; padding: 32px 20px; }
+
+  /* Booking & Layouts */
+  .booking-container { 
+    flex-direction: column; 
+    padding: 0 16px;
+  }
+  .booking-main { width: 100% !important; }
+  .booking-summary-panel { 
+    width: 100% !important; 
+    order: -1; 
+    margin-bottom: 24px; 
+    position: static !important;
+  }
+  
+  .kyc-container { padding: 20px 16px; }
+  .kyc-card { padding: 24px; }
+  .kyc-steps-indicator { gap: 4px; overflow-x: auto; padding-bottom: 10px; justify-content: flex-start; }
+  .kyc-step-line { min-width: 30px; }
+
+  .id-type-selector { display: grid; grid-template-columns: 1fr 1fr; }
+
+  /* Map Page Improvements — Robust Hide/Show Toggle */
+  .map-layout { 
+    position: relative; 
+    height: calc(100vh - 65px); 
+    width: 100%; 
+    overflow: hidden;
+  }
+  .map-sidebar { 
+    display: flex; /* Default: Show List */
+    flex-direction: column;
+    width: 100%; height: 100%; 
+    background: white;
+  }
+  .map-container { 
+    display: none; /* Default: Hide Map */
+    width: 100%; height: 100%; 
+  }
+  #leafletMap { height: 100%; width: 100%; display: block; }
+
+  /* Switch State for Mobile */
+  .map-layout.show-map-view .map-sidebar {
+    display: none;
+  }
+  .map-layout.show-map-view .map-container {
+    display: block;
+  }
+
+  /* Floating Toggle Button */
+  .mobile-view-toggle {
+    display: flex;
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    background: #1a56db;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .mobile-view-toggle:active { transform: translateX(-50%) scale(0.95); }
+  
+  .map-controls { bottom: 85px; right: 12px; top: auto; }
+}
+
+/* PORTRAIT MOBILE (480px) */
+@media (max-width: 480px) {
+  .hero-content h1 { font-size: 28px; }
+  .hero-buttons { flex-direction: column; }
+  .hero-buttons .btn-large { width: 100%; text-align: center; }
+  
+  .hero-stats { flex-direction: column; gap: 16px; align-items: center; }
+  .stat-divider { display: none; }
+  
+  .nav-links .btn-primary { padding: 8px 14px; font-size: 12px; }
+  .nav-link-plain { display: none; } 
+
+  .booking-progress { gap: 4px; }
+  .bp-label { display: none; } /* Icons only on very small screens */
+  
+  .form-row-2 { grid-template-columns: 1fr; }
+}

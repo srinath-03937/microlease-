@@ -6,11 +6,16 @@
   <title>Discover Amenities — MicroLease</title>
   <link rel="stylesheet" href="css/style.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
-  <!-- Leaflet CSS -->
+  <!-- Leaflet JS & CSS in head for early loading -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
   <style>
-    /* Override map container to fill properly with Leaflet */
-    #leafletMap { width: 100%; height: 100%; }
+    /* Diagnostic: Red border to confirm map element is present */
+    #leafletMap { width: 100%; height: 100%; min-height: 400px; border: 2px solid transparent; }
+    
+    /* Ensure Leaflet attribution is visible */
+    .leaflet-control-attribution { background: rgba(255,255,255,0.7) !important; color: #333 !important; }
 
     /* Ensure the Leaflet map canvas sits at the base of its container's
        stacking context — never bleeds above sibling UI panels */
@@ -196,6 +201,34 @@
     </div>
   </div>
 
+  <!-- MOBILE VIEW TOGGLE -->
+  <button id="mobileViewToggle" class="mobile-view-toggle" onclick="toggleMobileView()">
+    <span class="view-icon-map">🗺️ Show Map</span>
+  </button>
+
+  <script>
+    function toggleMobileView() {
+      const layout = document.querySelector('.map-layout');
+      const btn = document.getElementById('mobileViewToggle');
+      const isMap = layout.classList.toggle('show-map-view');
+      
+      btn.innerHTML = isMap 
+        ? '<span class="view-icon-list">📋 Show List</span>' 
+        : '<span class="view-icon-map">🗺️ Show Map</span>';
+      
+      // Force Leaflet update
+      if (typeof window.map !== 'undefined' && window.map) {
+        // Multiple retries to handle transition animation
+        [100, 300, 800].forEach(delay => {
+          setTimeout(() => {
+            window.map.invalidateSize();
+            if (isMap) window.map.panTo([window.userLat || 17.435, window.userLng || 78.386]);
+          }, delay);
+        });
+      }
+    }
+  </script>
+
   <!-- Firebase CDN -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -212,12 +245,12 @@
   let maxPrice = 5000;
   let searchQuery = '';
   let sortNearest = true;
-  let map = null;
+  window.map = null;
   let markers = [];
   let isSatellite = false;
   let tileLayer = null;
-  let userLat = 17.4350;
-  let userLng = 78.3866;
+  window.userLat = 17.4350;
+  window.userLng = 78.3866;
 
   const EMOJI = { pool:'🏊', gym:'🏋️', theater:'🎬', garden:'🌿', sauna:'🧖', gameroom:'🎮' };
 
@@ -228,13 +261,13 @@
 
   // ── INITIALIZE LEAFLET MAP ──
   function initMap() {
-    map = L.map('leafletMap', {
+    window.map = L.map('leafletMap', {
       center: [userLat, userLng],
       zoom: 13,
       zoomControl: true
     });
 
-    tileLayer = L.tileLayer(OSM_TILE, { attribution: OSM_ATTR, maxZoom: 19 }).addTo(map);
+    tileLayer = L.tileLayer(OSM_TILE, { attribution: OSM_ATTR, maxZoom: 19 }).addTo(window.map);
 
     // User location dot
     const userIcon = L.divIcon({
@@ -243,10 +276,15 @@
       iconSize: [18, 18],
       iconAnchor: [9, 9]
     });
-    L.marker([userLat, userLng], { icon: userIcon, title: 'You are here', zIndexOffset: 1000 }).addTo(map);
+    L.marker([userLat, userLng], { icon: userIcon, title: 'You are here', zIndexOffset: 1000 }).addTo(window.map);
 
     updateMarkers();
     getUserLocation();
+
+    // Initial size fix
+    setTimeout(() => {
+      if (window.map) window.map.invalidateSize();
+    }, 200);
   }
 
   // ── LOAD LISTINGS FROM FIRESTORE ──
@@ -382,7 +420,7 @@
     document.getElementById('popupInstant').style.display = 'inline';
     document.getElementById('popupLink').href = `listing-detail.html?id=${listing.id}`;
     document.getElementById('mapPopup').style.display = 'block';
-    if (map) map.panTo([Number(listing.lat), Number(listing.lng)]);
+    if (window.map) window.map.panTo([Number(listing.lat), Number(listing.lng)]);
   }
 
   function closePopup() {
@@ -392,9 +430,9 @@
 
   // ── LEAFLET MARKERS ──
   function updateMarkers() {
-    markers.forEach(m => map && m.remove());
+    markers.forEach(m => window.map && m.remove());
     markers = [];
-    if (!map) return;
+    if (!window.map) return;
 
     filteredListings.forEach(listing => {
       const lat = Number(listing.lat);
@@ -407,23 +445,23 @@
         html: labelHtml,
         iconAnchor: [0, 0]
       });
-      const marker = L.marker([lat, lng], { icon, title: listing.title }).addTo(map);
+      const marker = L.marker([lat, lng], { icon, title: listing.title }).addTo(window.map);
       marker.on('click', () => selectListing(listing.id));
       markers.push(marker);
     });
   }
 
   function centerOnUser() {
-    if (map) map.panTo([userLat, userLng]);
+    if (window.map) window.map.panTo([userLat, userLng]);
   }
 
   function toggleMapType() {
-    if (!map) return;
+    if (!window.map) return;
     if (tileLayer) tileLayer.remove();
     if (isSatellite) {
-      tileLayer = L.tileLayer(OSM_TILE, { attribution: OSM_ATTR, maxZoom: 19 }).addTo(map);
+      tileLayer = L.tileLayer(OSM_TILE, { attribution: OSM_ATTR, maxZoom: 19 }).addTo(window.map);
     } else {
-      tileLayer = L.tileLayer(SAT_TILE, { attribution: SAT_ATTR, maxZoom: 19 }).addTo(map);
+      tileLayer = L.tileLayer(SAT_TILE, { attribution: SAT_ATTR, maxZoom: 19 }).addTo(window.map);
     }
     isSatellite = !isSatellite;
   }
@@ -433,7 +471,7 @@
     navigator.geolocation.getCurrentPosition(pos => {
       userLat = pos.coords.latitude;
       userLng = pos.coords.longitude;
-      if (map) map.panTo([userLat, userLng]);
+      if (window.map) window.map.panTo([userLat, userLng]);
       // Recalculate distances with real location
       allListings = allListings.map(l => ({
         ...l, distance: calcDistance(userLat, userLng, l.lat, l.lng)
